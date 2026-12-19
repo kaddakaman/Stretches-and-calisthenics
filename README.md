@@ -18,7 +18,30 @@ Built with Expo (React Native) and TypeScript. Everything stays on the phone: no
 
 Red, black and purple throughout. The three category colours were checked with a colour-vision-deficiency validator against the card background, and charts always pair colour with a label, icon or legend.
 
-## Run it
+## Install it on Android
+
+Free, and no accounts: the app is a plain APK you install yourself, no Play Store needed.
+
+1. Get `limber-up.apk` onto your phone: build it (next section), or download or copy it across.
+2. Tap it. Android asks whether the app you opened it from (Files, Chrome, Drive…) may install apps. Allow it, then tap **Install**.
+3. Play Protect may step in because the app isn't from the Play Store. Let it scan the app, or choose **Install anyway** (sometimes under **More details**).
+4. Open Limber Up, run through the short setup and allow notifications.
+
+To update, install a newer APK over the top and your progress stays. That works because every build is signed with the same key, the shared debug key that comes with the Expo template. That's fine for a personal app; use your own keystore if you ever publish it to the Play Store.
+
+It needs Android 7 or later on an ARM phone, which covers practically every phone.
+
+Google is phasing in [developer verification](https://developer.android.com/developer-verification) for apps installed from outside the Play Store, starting with four countries in late 2026 and expanding everywhere in 2027. Once it reaches you, installing an unregistered APK like this one takes an extra step (Android's "advanced flow", or adb), unless you register it with Google's free limited-distribution account, which covers up to 20 devices.
+
+### Build the APK yourself
+
+```bash
+scripts/build-apk.sh        # → build/limber-up.apk
+```
+
+Runs on Linux or macOS (on Windows, use WSL) with Node 20+ and a JDK 17 or newer. No Android Studio and no accounts: the first run downloads about 6 GB (Google's Android SDK into `~/android-sdk`, plus Gradle and its libraries) and the build takes 15 to 30 minutes. Later builds are quicker. `ABIS=arm64-v8a scripts/build-apk.sh` builds for 64-bit phones only, which is quicker and gives a smaller APK.
+
+## Try it without installing
 
 You need Node 20+ and the **Expo Go** app on your phone.
 
@@ -33,22 +56,22 @@ Good to know about Expo Go:
 
 - **Local reminders work in Expo Go.** Expo Go may warn that *push* notifications aren't supported. This app doesn't use push (everything is scheduled on the device), so you can ignore that.
 - **The custom chime on notifications needs a real build.** In Expo Go, notifications use the system sound. The in-app chime works everywhere.
-- **Notification buttons** (Done ✓, Start, In 30 min) are set up for iOS and Android but haven't been tested on a device yet. If they don't show in Expo Go, try a build (below).
+- **Notification buttons** (Done ✓, Start, In 30 min) are set up for iOS and Android but haven't been tested on a device yet. If they don't show in Expo Go, try the APK (above).
 
-To try it in a browser: `npx expo start --web`. Everything works except reminders and haptics.
+In a browser (`npx expo start --web`), the exercises, logging and progress all work, but reminders don't. A web page can't schedule a notification for when it's closed unless a server sends it, and this app deliberately has no server. Haptics don't work in a browser either.
 
-## Build an installable app
+## Build with EAS (optional)
 
-With an [Expo account](https://expo.dev/signup):
+If you'd rather build in Expo's cloud, or want an iPhone build, you need a free [Expo account](https://expo.dev/signup), and for iPhone an Apple Developer account too:
 
 ```bash
 npm install -g eas-cli
 eas login
-eas build -p android --profile preview   # an APK you can install directly
-eas build -p ios --profile production    # needs an Apple Developer account
+eas build -p android --profile preview   # an APK
+eas build -p ios --profile production
 ```
 
-The first build asks you to choose an app ID (for example `com.yourname.limberup`) and saves it to `app.json`.
+The app ID is `com.limberup.app` (in `app.json`). Change it to your own before publishing to a store.
 
 ## How reminders are scheduled
 
@@ -73,7 +96,8 @@ src/
   services/       Notifications, sound and haptics
   store/          App state (Zustand), saved on the device
 assets/           Icons, splash and sounds
-scripts/          Regenerate the icons (needs Playwright) and the sounds
+scripts/          Build the Android APK; regenerate the icons (needs Playwright)
+                  and the sounds
 ```
 
 ## Checks

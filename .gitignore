@@ -9,6 +9,9 @@ dist/
 web-build/
 expo-env.d.ts
 
+# APK built by scripts/build-apk.sh
+/build/
+
 # Native
 .kotlin/
 *.orig.*
